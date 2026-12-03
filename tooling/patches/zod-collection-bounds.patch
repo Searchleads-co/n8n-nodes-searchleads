@@ -1,0 +1,291 @@
+--- a/v3/types.cjs
++++ b/v3/types.cjs
+@@ -1767,6 +1767,15 @@
+         ...processCreateParams(params),
+     });
+ };
++// Bound collection work across one legacy validation in the private build tools.
++const remainingCollectionItems = new WeakMap();
++function reserveCollectionItems(context, size) {
++    const remaining = remainingCollectionItems.get(context) ?? 100_000;
++    if (size > remaining) return false;
++    remainingCollectionItems.set(context, remaining - size);
++    return true;
++}
++
+ class ZodArray extends ZodType {
+     _parse(input) {
+         const { ctx, status } = this._processInputParams(input);
+@@ -1777,6 +1786,10 @@
+                 expected: util_js_1.ZodParsedType.array,
+                 received: ctx.parsedType,
+             });
++            return parseUtil_js_1.INVALID;
++        }
++        if (!reserveCollectionItems(ctx.common, ctx.data.length)) {
++            (0, parseUtil_js_1.addIssueToContext)(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
+             return parseUtil_js_1.INVALID;
+         }
+         if (def.exactLength !== null) {
+@@ -1792,6 +1805,7 @@
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) return parseUtil_js_1.INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1818,7 +1832,7 @@
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2631,6 +2645,10 @@
+             });
+             return parseUtil_js_1.INVALID;
+         }
++        if (!reserveCollectionItems(ctx.common, ctx.data.length)) {
++            (0, parseUtil_js_1.addIssueToContext)(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++            return parseUtil_js_1.INVALID;
++        }
+         if (ctx.data.length < this._def.items.length) {
+             (0, parseUtil_js_1.addIssueToContext)(ctx, {
+                 code: ZodError_js_1.ZodIssueCode.too_small,
+@@ -2650,7 +2668,7 @@
+                 exact: false,
+                 type: "array",
+             });
+-            status.dirty();
++            return parseUtil_js_1.INVALID;
+         }
+         const items = [...ctx.data]
+             .map((item, itemIndex) => {
+@@ -2761,6 +2779,10 @@
+                 expected: util_js_1.ZodParsedType.map,
+                 received: ctx.parsedType,
+             });
++            return parseUtil_js_1.INVALID;
++        }
++        if (!reserveCollectionItems(ctx.common, ctx.data.size)) {
++            (0, parseUtil_js_1.addIssueToContext)(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
+             return parseUtil_js_1.INVALID;
+         }
+         const keyType = this._def.keyType;
+@@ -2825,6 +2847,10 @@
+             });
+             return parseUtil_js_1.INVALID;
+         }
++        if (!reserveCollectionItems(ctx.common, ctx.data.size)) {
++            (0, parseUtil_js_1.addIssueToContext)(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++            return parseUtil_js_1.INVALID;
++        }
+         const def = this._def;
+         if (def.minSize !== null) {
+             if (ctx.data.size < def.minSize.value) {
+@@ -2849,7 +2875,7 @@
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+--- a/v3/types.js
++++ b/v3/types.js
+@@ -1746,6 +1746,15 @@
+         ...processCreateParams(params),
+     });
+ };
++// Bound collection work across one legacy validation in the private build tools.
++const remainingCollectionItems = new WeakMap();
++function reserveCollectionItems(context, size) {
++    const remaining = remainingCollectionItems.get(context) ?? 100_000;
++    if (size > remaining) return false;
++    remainingCollectionItems.set(context, remaining - size);
++    return true;
++}
++
+ export class ZodArray extends ZodType {
+     _parse(input) {
+         const { ctx, status } = this._processInputParams(input);
+@@ -1756,6 +1765,10 @@
+                 expected: ZodParsedType.array,
+                 received: ctx.parsedType,
+             });
++            return INVALID;
++        }
++        if (!reserveCollectionItems(ctx.common, ctx.data.length)) {
++            addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
+             return INVALID;
+         }
+         if (def.exactLength !== null) {
+@@ -1771,6 +1784,7 @@
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) return INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1797,7 +1811,7 @@
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                return INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2605,6 +2619,10 @@
+             });
+             return INVALID;
+         }
++        if (!reserveCollectionItems(ctx.common, ctx.data.length)) {
++            addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++            return INVALID;
++        }
+         if (ctx.data.length < this._def.items.length) {
+             addIssueToContext(ctx, {
+                 code: ZodIssueCode.too_small,
+@@ -2624,7 +2642,7 @@
+                 exact: false,
+                 type: "array",
+             });
+-            status.dirty();
++            return INVALID;
+         }
+         const items = [...ctx.data]
+             .map((item, itemIndex) => {
+@@ -2733,6 +2751,10 @@
+                 expected: ZodParsedType.map,
+                 received: ctx.parsedType,
+             });
++            return INVALID;
++        }
++        if (!reserveCollectionItems(ctx.common, ctx.data.size)) {
++            addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
+             return INVALID;
+         }
+         const keyType = this._def.keyType;
+@@ -2796,6 +2818,10 @@
+             });
+             return INVALID;
+         }
++        if (!reserveCollectionItems(ctx.common, ctx.data.size)) {
++            addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++            return INVALID;
++        }
+         const def = this._def;
+         if (def.minSize !== null) {
+             if (ctx.data.size < def.minSize.value) {
+@@ -2820,7 +2846,7 @@
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+--- a/src/v3/types.ts
++++ b/src/v3/types.ts
+@@ -2233,6 +2233,15 @@
+   Cardinality extends ArrayCardinality = "many",
+ > = Cardinality extends "atleastone" ? [T["_output"], ...T["_output"][]] : T["_output"][];
+ 
++// Bound collection work across one legacy validation in the private build tools.
++const remainingCollectionItems = new WeakMap<object, number>();
++function reserveCollectionItems(context: object, size: number) {
++    const remaining = remainingCollectionItems.get(context) ?? 100_000;
++    if (size > remaining) return false;
++    remainingCollectionItems.set(context, remaining - size);
++    return true;
++}
++
+ export class ZodArray<T extends ZodTypeAny, Cardinality extends ArrayCardinality = "many"> extends ZodType<
+   arrayOutputType<T, Cardinality>,
+   ZodArrayDef<T>,
+@@ -2250,6 +2259,10 @@
+         received: ctx.parsedType,
+       });
+       return INVALID;
++    }
++    if (!reserveCollectionItems(ctx.common, ctx.data.length)) {
++        addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++        return INVALID;
+     }
+ 
+     if (def.exactLength !== null) {
+@@ -2265,6 +2278,7 @@
+           exact: true,
+           message: def.exactLength.message,
+         });
++        if (tooBig) return INVALID;
+         status.dirty();
+       }
+     }
+@@ -2293,7 +2307,7 @@
+           exact: false,
+           message: def.maxLength.message,
+         });
+-        status.dirty();
++        return INVALID;
+       }
+     }
+ 
+@@ -3408,6 +3422,10 @@
+       });
+       return INVALID;
+     }
++    if (!reserveCollectionItems(ctx.common, ctx.data.length)) {
++        addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++        return INVALID;
++    }
+ 
+     if (ctx.data.length < this._def.items.length) {
+       addIssueToContext(ctx, {
+@@ -3431,7 +3449,7 @@
+         exact: false,
+         type: "array",
+       });
+-      status.dirty();
++      return INVALID;
+     }
+ 
+     const items = ([...ctx.data] as any[])
+@@ -3612,6 +3630,10 @@
+       });
+       return INVALID;
+     }
++    if (!reserveCollectionItems(ctx.common, ctx.data.size)) {
++        addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++        return INVALID;
++    }
+ 
+     const keyType = this._def.keyType;
+     const valueType = this._def.valueType;
+@@ -3700,6 +3722,10 @@
+       });
+       return INVALID;
+     }
++    if (!reserveCollectionItems(ctx.common, ctx.data.size)) {
++        addIssueToContext(ctx, { code: "custom", message: "Development schema collection budget exceeded", fatal: true });
++        return INVALID;
++    }
+ 
+     const def = this._def;
+ 
+@@ -3727,7 +3753,7 @@
+           exact: false,
+           message: def.maxSize.message,
+         });
+-        status.dirty();
++        return INVALID;
+       }
+     }
+ 

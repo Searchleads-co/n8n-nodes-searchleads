@@ -1,0 +1,36 @@
+{
+  "name": "searchleads-n8n-development",
+  "private": true,
+  "workspaces": [
+    "node"
+  ],
+  "scripts": {
+    "build": "npm run prepare:tools && npm run build --workspace=n8n-nodes-searchleads",
+    "dev": "npm run prepare:tools && npm run dev --workspace=n8n-nodes-searchleads",
+    "lint": "npm run prepare:tools && npm run lint --workspace=n8n-nodes-searchleads",
+    "test": "npm run prepare:tools && npm run test --workspace=n8n-nodes-searchleads",
+    "prepublishOnly": "npm run prepare:tools && npm run prepublishOnly --workspace=n8n-nodes-searchleads",
+    "prepare:tools": "node tooling/prepare.mjs && node tooling/verify.mjs"
+  },
+  "overrides": {
+    "@n8n/scan-community-package": {
+      "tmp": "0.2.7"
+    },
+    "@n8n/backend-network": {
+      "qs": "6.17.1"
+    },
+    "@n8n/node-cli": {
+      "rimraf": "6.1.4"
+    },
+    "@n8n/ai-utilities": {
+      "@langchain/classic": "1.0.63",
+      "@langchain/community": "1.1.29"
+    },
+    "minimatch@^10.0.0": "11.0.10",
+    "@n8n/backend-common": {
+      "stream-json": "3.9.0"
+    },
+    "zod@3.25.76": "4.6.6",
+    "zod@^4.6.6": "4.6.7"
+  }
+}

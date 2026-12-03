@@ -1,0 +1,50 @@
+{
+  "name": "n8n-nodes-searchleads",
+  "version": "0.1.0",
+  "description": "Search for people at company domains with SearchLeads.",
+  "author": {
+    "name": "Lakshay Taneja",
+    "email": "Admin@searchleads.co"
+  },
+  "keywords": [
+    "n8n-community-node-package"
+  ],
+  "files": [
+    "dist",
+    "SearchLeads.workflow.json"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "lint": "n8n-node lint",
+    "test": "npm run build && scan-community-package .",
+    "dev": "n8n-node dev",
+    "prepublishOnly": "npm run lint && npm test"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/SearchLeadsApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/SearchLeads/SearchLeads.node.js"
+    ],
+    "strict": true
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.4.2",
+    "@n8n/scan-community-package": "1.5.0",
+    "eslint": "9.39.4",
+    "n8n-workflow": "2.50.5",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT",
+  "homepage": "https://www.searchleads.co/developers/api-docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Searchleads-co/n8n-nodes-searchleads.git",
+    "directory": "node"
+  }
+}
